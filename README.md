@@ -6,7 +6,7 @@ Run freight with the Kestrel, Mule and A-06 Albatross. Bring supplies or food up
 
 ## Start flying
 
-1. Download **Port-Freight-0.8.0.zip** from Releases. Extract it into the folder opened by **Mods → Open mods folder**. The manifest should be at `local.freight/mod.json`. Use a single copy if you also subscribe on Steam.
+1. Download **Port-Freight-0.8.1.zip** from Releases. Extract it into the folder opened by **Mods → Open mods folder**. The manifest should be at `local.freight/mod.json`. Use a single copy if you also subscribe on Steam.
 2. Enable **Port Freight**, allow **Run Code** and select **Reload mods**. Check permission again after each update. Keep a separate save.
 3. In orbit at a market port, open **Trade → Freight**. Select a ready aircraft and choose **Max** to see its fitted limit.
 
@@ -35,6 +35,10 @@ A scheduled assignment replaces that colony's regular pickup timer. **Stop sched
 Buy the Albatross for 900 CR and 225 supply or charter it for 25 CR per successful trip. The megaship needs room for the incoming shipment. An 800-unit hold with 200 or fewer supply aboard can take 600 if no other cargo is incoming.
 
 From your surface colony, choose **Air support → Albatross → Cargo Pickup**. Build a dedicated pad under **Core → Other** or choose clear ground. Watch the return from **Vehicle Deck → Albatross → View Albatross**.
+
+## For modders
+
+Version 0.8.1 adds a guided tour of the Albatross code without changing gameplay. Start with [main.js](local.freight/main.js) and try the Swift charter example in [charters.js](local.freight/charters.js). The registration event adds a market option. The comments explain how to connect an owned aircraft to colony runs, landing and docking.
 
 ## Compatibility
 

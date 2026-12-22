@@ -10,6 +10,10 @@ export function level(c, id) {
   const rank = c?.[key]?.[id]
   return Number.isInteger(rank) && rank > 0 && rank <= prices.length ? rank : 0
 }
+// Market flights use twice the selected aircraft's cargo, plus 25% of
+// that base limit per tier. The Albatross also uses this for colony runs.
+// 300 cargo gives 600, 750, 900 or 1050. Native colony lifts use the
+// fitted aircraft's own cargo in routes.js. Storage can limit either trip.
 export const flightLimit = (cargo, rank) => Math.round(2 * cargo * (1 + rank / 4))
 
 export function holdLimit(c) {

@@ -23,6 +23,9 @@ function aircraft(c,engine,hires){
     const suffix=id.match(/\d+$/)?.[0]
     rows.push({id,cap:Math.floor(fit.cargo),label:name+(suffix?' '+suffix:'')})
   }
+  // Only the Albatross has a surface flight implementation among the
+  // registered charters. Adding another here also needs pad rules in port()
+  // and a launch path in send() that understands its ID.
   const alba=hires.aircraft(c,albatross)
   if(alba)rows.push({id:albatross,cap:alba.cap,label:'Albatross',fee:alba.fee})
   return rows
@@ -95,6 +98,9 @@ export function colonyRuns(api,engine,hires,ops){
     const spec={...j,n:Math.min(j.n,plane.cap)}
     if(plane.id===albatross){
       if(hires.aircraft(c,albatross).blocked)return {why:'Albatross in flight.'}
+      // On the active map, landing.js owns the aircraft and cargo transfer.
+      // For another colony, store one timed trip and let tick() settle it.
+      // Both paths return before engine.request(), which expects a fleet ID.
       if(live){
         const quote=deliveryQuote(g,ops,hires,j.mode)
         if(quote.why)return {why:quote.why}
@@ -179,6 +185,8 @@ export function colonyRuns(api,engine,hires,ops){
         const check=port(game,site,albatross,engine,ops)
         if(check.hold){j.end=c.time+9;j.reason=check.hold}
         else{
+          // The player may have opened this colony while the plane was out.
+          // Resolve the current stores and free space again before moving cargo.
           const q=logistics(game,site,j,ops)
           book.remote=null
           if(q.max>0){

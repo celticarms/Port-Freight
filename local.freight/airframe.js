@@ -17,9 +17,14 @@ export async function loadAlbatross(api,core) {
     return scene
   }
   const scene = await load('albatross')
+  // These are Blender object names preserved by the GLB exporter. Keep
+  // each moving part separate with its origin at the hinge or axle. If you
+  // rename a part, update this check and the lookups in rig() together.
   for (const part of ['Airframe','LandingRamp','SupplyPallet','Fan_Aft_L','Fan_Aft_R','Fan_Fore_L','Fan_Fore_R'])
     if (!scene.getObjectByName(part)) throw Error('Missing '+part)
   scene.name = api.id+':albatross'
+  // A scene object can have only one parent. Give the viewer, landing site
+  // and dock separate copies so opening a preview cannot move the live ship.
   const make = () => rig(scene.clone(true))
   const kits=await fittings(api,T,core,load)
   const preview=prop=>kits.get(prop)?.preview() || make().root
@@ -65,6 +70,8 @@ function orbital(T,plane){
 export function rig(root) {
   const fans = ['Fan_Aft_L','Fan_Aft_R','Fan_Fore_L','Fan_Fore_R'].map(n=>root.getObjectByName(n))
   const ramp = root.getObjectByName('LandingRamp'), pallet = root.getObjectByName('SupplyPallet')
+  // landing.js drives open and travel from 0 to 1. Reversing travel shows
+  // a pickup. The pallet is visual only, so a redraw cannot transfer cargo.
   function pose(spin,open,travel=0) {
     fans.forEach((m,i)=>{ m.rotation.y = (i===0 || i===3 ? 1 : -1)*spin })
     ramp.rotation.z = open*2

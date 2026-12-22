@@ -1,8 +1,10 @@
 import {albatross,ownsAlbatross} from './charters.js'
 import {canOrder} from './flights.js'
 
-// The 27560714 campaign codec skips runtime class instances. Rebuild the
-// berth from ownership and the saved preference, never save a fake fleet id.
+// Two records have different lifetimes. The campaign's parking field saves
+// a preferred berth ID. LiveBerth reserves that spot while the ship view is
+// active. The 27560714 campaign codec skips class instances and toJSON()
+// omits this record from JSON. Recheck both paths after game updates.
 export class LiveBerth {
   constructor(){
     this.id=albatross
@@ -44,8 +46,9 @@ function smooth(v) {
   return t*t*(3-2*t)
 }
 const duration=7
-// The campaign clock, not the number of rendered frames, locates a
-// flight. Restoring a mid-flight save also restores the correct approach.
+// Read the existing trip clock so opening the ship view never starts a
+// second flight. A saved market deadline also lets us reconstruct the
+// approach after reload. Distance runs from 0 at the berth to 1 away.
 export function leg(c,hires) {
   const job=c[hires.key]?.[albatross]
   if(job){
@@ -136,9 +139,11 @@ export function shipDock(view,core,model,hires,engine,deck) {
     const pose=trajectory(port,distance,phase==='arriving')
     const scale=port.inside ? .72 : .94
     root.scale.setScalar(scale)
-    // Give the normal dock renderer our GLB before exposing the record.
-    // It now animates the pad lights, doors, HUD, takeoff and approach.
-    // Never put temporary local reservations into a networked campaign.
+    // In solo play the dock looks up a model by aircraft ID. Install our
+    // GLB in view.dock.models before adding the matching berth record so
+    // the renderer can animate the aircraft, doors and lights together.
+    // In co-op the fallback draws directly on the ship. A local reservation
+    // in the shared dock could conflict with another player's assignments.
     const native=owned && !port.hold && !engine?.session()?.active &&
       owner.dock?.craft && view.dock?.models && rig.mount
     if(native){

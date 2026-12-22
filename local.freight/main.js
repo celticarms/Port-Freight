@@ -10,7 +10,26 @@ import {vehicleDeck} from './vehicle-deck.js'
 import {colonyRuns} from './routes.js'
 import {storageSystem} from './warehouse.js'
 
+// How the Albatross flies with a fixed CRAFT list
+//
+// The game lets mods patch existing CRAFT rows. Port Freight keeps a second
+// list for market flights. Follow one aircraft ID through the mod.
+//
+//   charters.js       defines the aircraft and records ownership and bookings
+//   panel.js          combines both lists in one aircraft picker
+//   install() below   sends the selected ID to the right flight system
+//   routes.js         assigns colony runs, with landing.js for a live site
+//   airframe.js       loads the model used on the ground and at the megaship
+//   docking.js        connects the flight to a berth on the megaship
+//   vehicle-deck.js   exposes status and parking controls to the player
+//
+// For a market-only charter, start with the example in charters.js.
+// The other files show what we added specifically for the Albatross.
+
 export default async function setup(api) {
+  // Dropnauts supplies api. The extra functions we import as core are private
+  // to this Steam build. Recheck these exports and flights.js bindings after
+  // a game update, even if the documented mod API version stays the same.
   const url = new URL('./assets/'+bundle, document.baseURI).href
   const loaded = performance.getEntriesByName(url).length ||
     [...document.querySelectorAll('link[rel="modulepreload"],script[src]')].some(el => (el.src || el.href) === url)
@@ -38,10 +57,14 @@ export function install(api, engine, systems, model, ops,core) {
   let game, panel,deck
   const upgrade = api.registerOrder('upgrade', (...args) => purchase(game,engine,systems,hires,...args))
   const buy = api.registerOrder('buyAlbatross', () => hires.buy(game,engine))
+  // The panel sends an ID and the requested trade. Each handler looks up
+  // current availability and capacity again when the host processes it.
   const order = api.registerOrder('dispatch', (id, site, side, good, n) => {
     if (!game?.campaign || !canOrder(engine)) return 'The host dispatches freight.'
     if (typeof id !== 'string') return 'Invalid aircraft.'
     if (side === 'cancel') return hires.cancel(game.campaign, id)
+    // Buying an Albatross changes its fee and upgrades. Its ID still belongs
+    // to hires.types, so even an owned one uses the charter flight clock.
     const launch = hires.types.has(id) ? hires.launch : dispatch
     return launch(game, engine, systems, id, site, side, good, n)
   })

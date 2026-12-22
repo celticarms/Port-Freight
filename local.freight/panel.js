@@ -109,6 +109,9 @@ export function openFreight(game, engine, systems, hires, order, upgrade, projec
       <button class="ui-btn ui-btn--sm" data-workshop="open">Cargo upgrades</button></div>`
     if (dest.why) return header + note(dest.why)+log
     site = dest.site.id
+    // Both lists expose an ID, label and trip limit. Combine them only for
+    // display. Buying the Albatross moves its button from rentals to owned
+    // while main.js still routes the same ID to charters.js.
     const extra = hires.choices(c)
     const owned = [...fleet(game, engine, systems, dest),...extra.filter(p=>p.owned)]
     const rental = extra.filter(p=>!p.owned)

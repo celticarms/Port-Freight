@@ -182,8 +182,8 @@ function nameplate(ctx,g,f) {
   ctx.restore()
 }
 
-// Ground calls are scene-local. Deliveries settle at unloading and pickups
-// settle on return. Saves contain just the native settled balances.
+// Keep the live flight and its model in this scene. Only completed transfers
+// affect saved balances. Deliveries settle at unloading and pickups on return.
 export function landing(api,engine,hires,model,ops) {
   let game,flight,aim,panel
   const viewer=model.viewer()
@@ -197,6 +197,9 @@ export function landing(api,engine,hires,model,ops) {
     flight?.rig.root.removeFromParent()
     flight=null
   }
+  // charters.js reads landingBusy to prevent a second launch. docking.js
+  // reads groundTrip to show the same departure and return on the megaship.
+  // When no local aircraft is flying, routes.js supplies the remote status.
   hires.landingBusy=()=>flight ? (flight.hold?'Holding for pad':flight.pickup?'Cargo pickup':'Ground delivery') : hires.remoteBusy?.()
   hires.groundTrip=c=>flight && c.ship===flight.ship ? {
     time:flight.total,home:flight.phase==='departure'?8-(flight.t-flight.start):null
@@ -321,6 +324,9 @@ export function landing(api,engine,hires,model,ops) {
     }
     // Keep the landing lane clear during approach and loading. Never move
     // the aircraft across the map with the ramp open or cargo half-loaded.
+    // A unit can walk onto a pad after launch. While waiting, hold f.t at
+    // the current flight step but keep f.total advancing for the rotors and
+    // clearance checks. Otherwise a long wait could skip unloading entirely.
     const approachHold=f.phase==='approach' && t>=3
     const groundHold=(f.phase==='loading'||f.phase==='unloading') && t>=12
     if(f.kind!=='ground' && (approachHold||groundHold) &&
