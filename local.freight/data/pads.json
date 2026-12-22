@@ -1,0 +1,21 @@
+[
+  {
+    "table": "BUILDABLES",
+    "add": {
+      "local.freight:albatrossPad": {
+        "name": "Albatross Pad",
+        "cost": 160,
+        "time": 40,
+        "hp": 700,
+        "size": [32, 32],
+        "nav": 0,
+        "cat": "base",
+        "prop": "local.freight:albatrossPad",
+        "max": 1,
+        "noGov": true,
+        "flat": true,
+        "info": "Preferred pad for Albatross supply deliveries and colony pickups. Build on flat, clear ground. One per site."
+      }
+    }
+  }
+]

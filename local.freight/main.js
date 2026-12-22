@@ -1,0 +1,93 @@
+import {bindings, bundle, canOrder, dispatch} from './flights.js'
+import {charters} from './charters.js'
+import {openFreight} from './panel.js'
+import {key, refreshHold} from './capacity.js'
+import {purchase} from './upgrades.js'
+import {loadAlbatross} from './airframe.js'
+import {landing} from './landing.js'
+import {shipDock,changePad} from './docking.js'
+import {vehicleDeck} from './vehicle-deck.js'
+import {colonyRuns} from './routes.js'
+import {storageSystem} from './warehouse.js'
+
+export default async function setup(api) {
+  const url = new URL('./assets/'+bundle, document.baseURI).href
+  const loaded = performance.getEntriesByName(url).length ||
+    [...document.querySelectorAll('link[rel="modulepreload"],script[src]')].some(el => (el.src || el.href) === url)
+  if (!loaded) throw Error('Port Freight requires Steam build 27560714.')
+  const core = await import(url)
+  const ops = {capacity:core.Si, deposit:core.lV, spot:core.a1g?.podSpotOk, over:core.a1g?.shipOver, mainPad:core.vO}
+  let model
+  try {
+    if (!Object.values(ops).every(v=>typeof v==='function')) throw Error('Surface supply hooks unavailable')
+    model = await loadAlbatross(api,core)
+  } catch (err) {
+    api.warn('Albatross ground calls unavailable',String(err))
+  }
+  install(api, bindings(core, api.getTable('CRAFT')), globalThis.__sys,model,ops,core)
+}
+
+export function install(api, engine, systems, model, ops,core) {
+  if (typeof systems?.get !== 'function') throw Error('Port Freight needs the game system registry.')
+  const hires = charters(api)
+  const storage=core&&storageSystem(api,core,engine)
+  if (model) landing(api,engine,hires,model,ops)
+  const routes=model&&colonyRuns(api,engine,hires,ops)
+  if (api.registerCampaignField('capacity', () => ({})) !== key)
+    throw Error('Unsupported campaign field namespace.')
+  let game, panel,deck
+  const upgrade = api.registerOrder('upgrade', (...args) => purchase(game,engine,systems,hires,...args))
+  const buy = api.registerOrder('buyAlbatross', () => hires.buy(game,engine))
+  const order = api.registerOrder('dispatch', (id, site, side, good, n) => {
+    if (!game?.campaign || !canOrder(engine)) return 'The host dispatches freight.'
+    if (typeof id !== 'string') return 'Invalid aircraft.'
+    if (side === 'cancel') return hires.cancel(game.campaign, id)
+    const launch = hires.types.has(id) ? hires.launch : dispatch
+    return launch(game, engine, systems, id, site, side, good, n)
+  })
+  function freight(){
+    if (!panel?.open) panel=openFreight(game,engine,systems,hires,order,upgrade,api.getTable('TECH'),model,buy)
+    return panel
+  }
+  if(model){
+    hires.parking=api.registerCampaignField('parking',()=>({}))
+    const move=api.registerOrder('berth',target=>changePad(game?.campaign,core,engine,hires,target))
+    deck=vehicleDeck(hires,engine,model,move,freight)
+  }
+  api.registerSystem({
+    name:'freight',
+    init(g) {
+      panel?.close()
+      game = g
+      routes?.init(g)
+      refreshHold(g.campaign,engine,g)
+    },
+    campaignLoaded(c) {
+      // A campaign can keep our field for months while scripts are off.
+      // Do not execute an overdue contract when code is allowed again.
+      refreshHold(c,engine,game?.campaign === c ? game : null)
+      if (!canOrder(engine)) return
+      for (const [id,job] of Object.entries(c[hires.key] || {})) {
+        if (!job || job.due <= c.time) hires.cancel(c, id)
+      }
+    },
+    campaignUpdate(c, dt, g) {
+      if (dt > 0 && g === game) {
+        storage?.(g,c,dt)
+        hires.update(c,g,engine,systems)
+        routes?.tick(c,dt)
+      }
+    },
+    shipView(view) {
+      if(model)return shipDock(view,core,model,hires,engine,deck)
+    },
+    shipTabs(g) {
+      if (!g?.campaign?.ship || g !== game) return []
+      const tabs=[{key:api.id+':dispatch',label:'Freight',group:'trade',order:1,icon:'lander',modal:freight}]
+      if(routes)tabs.push({key:api.id+':colony',label:'Colony runs',group:'trade',order:1.1,icon:'lander',modal:()=>routes.open()})
+      if(deck)tabs.push(deck.tab)
+      return tabs
+    }
+  })
+  api.log('Port Freight ready · Trade > Freight · 27560714')
+}

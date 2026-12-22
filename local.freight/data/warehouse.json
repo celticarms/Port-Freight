@@ -1,0 +1,21 @@
+[
+  {
+    "table": "BUILDABLES",
+    "add": {
+      "local.freight:bulkWarehouse": {
+        "name": "Bulk Warehouse",
+        "cost": 900,
+        "time": 140,
+        "hp": 1800,
+        "size": [28, 24],
+        "nav": 1,
+        "cat": "base",
+        "prop": "local.freight:bulkWarehouse",
+        "noGov": true,
+        "noUpkeep": true,
+        "colonyOnly": true,
+        "info": "+3,000 supply storage and +3,000 food in cold storage. Automatically stores surplus food and refills the pantry. Check levels in Colony runs. Requires Run Code."
+      }
+    }
+  }
+]

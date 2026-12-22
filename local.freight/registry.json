@@ -1,0 +1,64 @@
+{
+  "assets": [
+    {
+      "id": "local.freight:bulkWarehouse",
+      "name": "Bulk Warehouse",
+      "description": "A four-bay freight depot with dry storage and a refrigerated wing.",
+      "bbox": [28, 10, 24],
+      "worlds": ["fob"],
+      "source": "module",
+      "placeholder": false
+    },
+    {
+      "id": "local.freight:albatrossPad",
+      "name": "Albatross Pad",
+      "description": "Freight landing deck with an A marking and a clear loading lane.",
+      "bbox": [32, 0.75, 32],
+      "worlds": ["fob"],
+      "source": "module",
+      "placeholder": false
+    },
+    {
+      "id": "local.freight:albatross",
+      "name": "A-06 Albatross",
+      "bbox": [
+        17.74,
+        6.469,
+        17.22
+      ],
+      "worlds": [
+        "units-friendly"
+      ],
+      "glb": "models/albatross.glb",
+      "placeholder": false
+    },
+    {
+      "id": "local.freight:kestrel",
+      "name": "Kestrel survey kit",
+      "bbox": [
+        8.808,
+        2.876,
+        4.685
+      ],
+      "worlds": [
+        "units-friendly"
+      ],
+      "glb": "models/kestrel.glb",
+      "placeholder": false
+    },
+    {
+      "id": "local.freight:mule",
+      "name": "Mule cargo kit",
+      "bbox": [
+        15.971,
+        4.203,
+        12.264
+      ],
+      "worlds": [
+        "units-friendly"
+      ],
+      "glb": "models/mule.glb",
+      "placeholder": false
+    }
+  ]
+}

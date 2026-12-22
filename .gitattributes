@@ -1,0 +1,5 @@
+# Preserve the bytes used for the game's mod identity and code consent.
+local.freight/** -text
+*.glb binary
+*.png binary
+README.md text eol=lf
