@@ -6,7 +6,7 @@ Run freight with the Kestrel, Mule and A-06 Albatross. Bring supplies or food up
 
 ## Start flying
 
-1. Download **Port-Freight-0.8.1.zip** from Releases. Extract it into the folder opened by **Mods → Open mods folder**. The manifest should be at `local.freight/mod.json`. Use a single copy if you also subscribe on Steam.
+1. Download **Port-Freight-0.8.3.zip** from Releases. Extract it into the folder opened by **Mods → Open mods folder**. The manifest should be at `local.freight/mod.json`. Use a single copy if you also subscribe on Steam.
 2. Enable **Port Freight**, allow **Run Code** and select **Reload mods**. Check permission again after each update. Keep a separate save.
 3. In orbit at a market port, open **Trade → Freight**. Select a ready aircraft and choose **Max** to see its fitted limit.
 
@@ -38,11 +38,11 @@ From your surface colony, choose **Air support → Albatross → Cargo Pickup**.
 
 ## For modders
 
-Version 0.8.1 adds a guided tour of the Albatross code without changing gameplay. Start with [main.js](local.freight/main.js) and try the Swift charter example in [charters.js](local.freight/charters.js). The registration event adds a market option. The comments explain how to connect an owned aircraft to colony runs, landing and docking.
+The native market now handles Mule flights. Clear Light is optional and loads first so the Kestrel hull keeps its details. Start with [main.js](local.freight/main.js) and try the Swift charter example in [charters.js](local.freight/charters.js). The registration event adds a market option. The comments explain how to connect an owned aircraft to colony runs, landing and docking.
 
 ## Compatibility
 
-Designed for the Steam build **27560714**. The mod uses internal game functions that may change with updates. Single-player was tested. Co-op is unverified and does not reserve an Albatross berth. Before disabling the mod, finish flights and reduce stored supply to the capacity available without the mod.
+Designed for the Steam build **27638004**. The mod uses internal game functions that may change with updates. Single-player was tested. Co-op is unverified and does not reserve an Albatross berth. Before disabling the mod, finish flights and reduce stored supply to the capacity available without the mod.
 
 The [player guide](local.freight/README.md) covers upgrades, RP payments, cargo limits, docking and save behavior. The game supplies the stock Kestrel and Mule hulls at runtime. The package includes the Albatross and add-on fittings.
 

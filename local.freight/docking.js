@@ -3,7 +3,7 @@ import {canOrder} from './flights.js'
 
 // Two records have different lifetimes. The campaign's parking field saves
 // a preferred berth ID. LiveBerth reserves that spot while the ship view is
-// active. The 27560714 campaign codec skips class instances and toJSON()
+// active. The 27638004 campaign codec skips class instances and toJSON()
 // omits this record from JSON. Recheck both paths after game updates.
 export class LiveBerth {
   constructor(){
@@ -18,14 +18,14 @@ export class LiveBerth {
 }
 export function openPads(hub,core) {
   const occupied=new Set(Object.values(hub.dock?.craft||{}).filter(c=>c?.id!==albatross).map(c=>c?.berth))
-  return core.WX(hub).filter(p=>p.size==='large'&&!p.off&&!occupied.has(p.id))
+  return core.pads(hub).filter(p=>p.size==='large'&&!p.off&&!occupied.has(p.id))
 }
 export function mooring(hub,core,previous) {
   const open=openPads(hub,core)
   const pad=open.find(p=>p.id===previous) || open.find(p=>p.pad) || open.find(p=>p.inside)
   if(pad)return pad
   // With no large berth, wait clear of the stern and its engine exhaust.
-  const {x0,z1}=core.UL(hub).bounds
+  const {x0,z1}=core.layout(hub).bounds
   return {id:null,name:'Waiting for a large berth',x:x0-22,y:15,z:z1+16,ox:-1,oz:0,hold:true}
 }
 
@@ -84,7 +84,7 @@ export function trajectory(p,distance,inbound) {
 }
 
 export function shipDock(view,core,model,hires,engine,deck) {
-  if(!view?.ship?.add || !core?.WX || !core?.UL)return
+  if(!view?.ship?.add || !core?.pads || !core?.layout)return
   let rig,port,last,previous,recall,owner,record,failed=false
   function release(){
     if(!record)return

@@ -1,4 +1,4 @@
-// Steam 27560714. The preview and the tactical aircraft share the same GLB.
+// Steam 27638004. The preview and the tactical aircraft share the same GLB.
 // Clones own only transforms. Never dispose the shared model on departure.
 import {fittings} from './fittings.js'
 

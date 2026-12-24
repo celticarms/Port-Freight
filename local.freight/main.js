@@ -10,10 +10,9 @@ import {vehicleDeck} from './vehicle-deck.js'
 import {colonyRuns} from './routes.js'
 import {storageSystem} from './warehouse.js'
 
-// How the Albatross flies with a fixed CRAFT list
-//
-// The game lets mods patch existing CRAFT rows. Port Freight keeps a second
-// list for market flights. Follow one aircraft ID through the mod.
+// The Albatross predates CRAFT additions. Keep the charter ID and the
+// saved ownership record together. Adding the same aircraft to the native
+// fleet as well would allow a second purchase and two simultaneous flights.
 //
 //   charters.js       defines the aircraft and records ownership and bookings
 //   panel.js          combines both lists in one aircraft picker
@@ -33,17 +32,31 @@ export default async function setup(api) {
   const url = new URL('./assets/'+bundle, document.baseURI).href
   const loaded = performance.getEntriesByName(url).length ||
     [...document.querySelectorAll('link[rel="modulepreload"],script[src]')].some(el => (el.src || el.href) === url)
-  if (!loaded) throw Error('Port Freight requires Steam build 27560714.')
-  const core = await import(url)
-  const ops = {capacity:core.Si, deposit:core.lV, spot:core.a1g?.podSpotOk, over:core.a1g?.shipOver, mainPad:core.vO}
-  let model
+  if (!loaded) {
+    api.warn('Port Freight requires Steam build 27638004. Flight controls disabled.')
+    return
+  }
+  let core,engine,ops,model
   try {
-    if (!Object.values(ops).every(v=>typeof v==='function')) throw Error('Surface supply hooks unavailable')
+    const game = await import(url)
+    engine = bindings(game, api.getTable('CRAFT'), api.getTable('MARKET_GOODS'))
+    // Group private exports here so each caller uses a descriptive name.
+    core = {pads:game.Yy, layout:game.Wn, storageCaps:game.TM, economy:game.wM,
+      pantry:game.TP, preload:game.o, prop:game.u}
+    ops = {capacity:game.TN, deposit:game.md, spot:game.a36?.podSpotOk,
+      over:game.a36?.shipOver, mainPad:game.w_}
+    if (![core.pads,core.layout,core.preload,core.prop,...Object.values(ops)].every(fn=>typeof fn==='function'))
+      throw Error('Unsupported dock or surface controls.')
+  } catch (err) {
+    api.warn('Port Freight controls disabled',String(err))
+    return
+  }
+  try {
     model = await loadAlbatross(api,core)
   } catch (err) {
     api.warn('Albatross ground calls unavailable',String(err))
   }
-  install(api, bindings(core, api.getTable('CRAFT')), globalThis.__sys,model,ops,core)
+  install(api,engine,globalThis.__sys,model,ops,core)
 }
 
 export function install(api, engine, systems, model, ops,core) {
@@ -112,5 +125,5 @@ export function install(api, engine, systems, model, ops,core) {
       return tabs
     }
   })
-  api.log('Port Freight ready · Trade > Freight · 27560714')
+  api.log('Port Freight ready · Trade > Freight · 27638004')
 }

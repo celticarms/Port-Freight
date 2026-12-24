@@ -5,7 +5,7 @@ export const capacity=3000
 // This Steam build has separate economy and fallback storage maps. The public
 // BUILDABLES table only registers construction, so extend just our own kind.
 export function registerStorage(api,core){
-  const {Sh:caps,vF:economy,Sk:pantry}=core
+  const {storageCaps:caps,economy,pantry}=core
   if(caps?.storehouse?.[0]!==300||economy?.storehouse?.store?.[0]!==300||
       typeof pantry!=='function'||!Object.isExtensible(economy)||!Object.isExtensible(caps))
     throw Error('Unsupported surface storage rules.')
@@ -85,7 +85,7 @@ export function storageSystem(api,core,engine){
     if(time<1)return
     time=0
     for(const system of c.systems||[])for(const p of system.planets||[]){
-      if(!p.destroyed)for(const site of p.sites||[])if(site?.mode==='outpost')balance(g,site,core.Sk)
+      if(!p.destroyed)for(const site of p.sites||[])if(site?.mode==='outpost')balance(g,site,core.pantry)
     }
   }
 }

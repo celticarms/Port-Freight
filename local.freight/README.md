@@ -1,12 +1,16 @@
-# Port Freight 0.8.1
+# Port Freight 0.8.3
 
 Fly supplies and food to market, send cargo to a surface base or collect a load from your colony. The A-06 Albatross starts at 600 cargo and has its own aircraft model, ground pad and Vehicle Deck controls.
 
-**Compatibility** — DROPNAUTS Steam build 27560714. Tested in single-player. This mod needs **Run Code** and uses game functions that can change with updates.
+**Compatibility** — DROPNAUTS Steam build 27638004. This build awaits in-game verification. This mod needs **Run Code** and uses game functions that can change with updates.
 
-## New in 0.8.1
+## New in 0.8.3
 
-This update adds code comments and a worked example for modders. Gameplay and save data are unchanged. After updating, allow **Run Code** again and reload mods.
+When Clear Light is enabled, the game now loads it before Port Freight. This gives Clear Light time to detail the Kestrel hull before Freight fits the cargo hardware. Clear Light remains optional. With Airfield Graphics enabled, the order is Clear Light → Port Freight → Airfield Graphics.
+
+## Changes in 0.8.2
+
+Port Freight now sends the Mule through the game’s own market dispatcher. The game handles its port exemption and base carrying limit. Freight still lets you choose the aircraft and apply cargo upgrades. After updating, allow **Run Code** again and reload mods.
 
 Start with [main.js](main.js) to follow the Albatross through the mod. See [charters.js](charters.js) for a companion mod that registers a market charter. Ownership, landing and docking each need separate code.
 
@@ -84,7 +88,7 @@ Payment uses unallocated RP and then the food, supply and credits research reser
 
 ## Charter flights
 
-Before purchase, you can hire an Albatross for 25 CR per successful delivery, up to 600 units. Only one job can use it at a time. The game still rejects new rows in `CRAFT`.
+Before purchase, you can hire an Albatross for 25 CR per successful delivery, up to 600 units. Only one job can use it at a time. The game now supports `CRAFT` additions. This version keeps the existing charter and ownership records so a saved Albatross does not become two aircraft.
 
 A charter settles through the game's market when it returns. It reserves no credits or goods in advance. Stay in orbit and keep the necessary stock or credits available. A partial trade pays the full charter fee. Cancellation, a failed trade or departure before delivery costs nothing. Only one contract per charter aircraft can run at a time.
 
@@ -124,4 +128,4 @@ Use a unique ID, a label of up to 48 characters, positive whole numbers for carg
 - Begin with a separate test campaign. Fleet flights use standard game orders and string aircraft IDs in saves. Charters use `mod:local.freight:charters`. Cancel outstanding charters before disabling mods. An overdue charter is discarded on reload.
 - Older campaigns start at tier zero. Tiers use `mod:local.freight:capacity`. The hold bonus depends on a private hub calculation. Before disabling the mod or script permission, finish flights and reduce supply to the unmodified capacity. The game can discard excess supply when recalculating storage.
 - In co-op only the host can dispatch, cancel or purchase upgrades here. All players need the same mod files, order and script permissions. Two-player behavior remains unverified.
-- The script uses private flight, market and ship panel functions on this build. For a Mule market launch it briefly supplies an aircraft object with the real fit, then restores the ordinary fleet ID before the next tick. No game files, global pad rules or craft tables are edited. A game update may disable the mod until the bindings are checked again.
+- The script uses private flight, market and ship panel functions on this build. All fleet flights use their normal string IDs, including Mule market launches. No game files, global pad rules or craft tables are edited. A game update may disable the mod until the bindings are checked again.

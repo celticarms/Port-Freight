@@ -34,7 +34,7 @@ export function roomFor(c, good) {
   return Math.max(0, Math.floor(room))
 }
 
-// Private 27560714 hub calculator. The game writes a fresh stats object
+// Private 27638004 hub calculator. The game writes a fresh stats object
 // and immediately uses that same object to cap supply. Adjust this hub only.
 // Recreate the accessor after reload. Saved stats remain plain data.
 const attached = new WeakMap()

@@ -1,15 +1,16 @@
 import {level, flightLimit, extendLoad, roomFor} from './capacity.js'
 
-// Private exports of Steam build 27560714. Never insert a row in CRAFT.
-// Only use the module the game is already running.
-export const bundle = 'boot-edMHXMsK.js'
-export function bindings(core, craft) {
-  const {Cb: stats, wJ: pick, wK: isMule, wL: request, wI: check, SW: live, Ye: times,
-    kk: session, sR: caller, Vp: dialog, xV: stepper, xD: bindStepper, eX: escape,
-    a0B:hubStats, t:text, Zz:goods} = core
-  const hooks = {stats, pick, isMule, request, check, live, times, session, caller, hubStats, text,
+// Private dispatch functions in Steam build 27638004. Read CRAFT and
+// MARKET_GOODS through the API. Cross-check both live tables before using
+// any aliases, since another build may reuse them for unrelated functions.
+export const bundle = 'boot-CrqmEBoS.js'
+export function bindings(core, craft, goods) {
+  const {Dt: stats, xV: pick, xW: isMule, xX: request, xU: check,
+    kE: session, t$: caller, X1: dialog, z5: stepper, yP: bindStepper, e$: escape,
+    a2r:hubStats, t:text} = core
+  const hooks = {stats, pick, isMule, request, check, session, caller, hubStats, text,
     dialog, stepper, bindStepper, escape}
-  if (!craft?.heavyLander || core.xy !== craft || !goods?.supply?.depth || !goods.food?.depth ||
+  if (!craft?.heavyLander || core.yK !== craft || core.$i !== goods || !goods?.supply?.depth || !goods.food?.depth ||
       !Object.values(hooks).every(fn => typeof fn === 'function') ||
       !isMule('heavyLander2') || isMule('kestrel')) {
     throw Error('Port Freight needs a compatibility update for this game build.')
@@ -44,21 +45,18 @@ export function destination(game, systems) {
 export function fleet(game, engine, systems, dest) {
   const c = game.campaign, air = systems.get('airops')
   if (air?.game !== game || air.disabled) return []
-  // Use real string IDs for availability, including crew, patrols, live
-  // flights, co-op reservations and queued orders. For the Mule only, ask
-  // for the aircraft checks without a ground site. The order still has to
-  // pass the native market and range checks against the actual port.
+  // Market runs now skip the Mule Pad check natively. Keep the real port
+  // and the real aircraft ID so crew, reservations and weather still apply.
   return air.pick('market', dest.site?.id, game).options.map(row => {
     const {id, label, busy, q} = row
     const fit = engine.stats(c, id)
-    const cargo = fit?.cargo, mule = engine.isMule(id)
-    const result = mule ? engine.pick(game, c.air, 'market', null, {craft:id}) : row
+    const cargo = fit?.cargo
     const slot = c.ship.craft.fleet[id]
     const blocked = busy || (q && 'Queued for another flight') ||
       (!slot?.owned || slot.wreck ? 'Aircraft unavailable' : null) ||
       (game.visit?.ksm?.craft === id && 'Flying live') ||
       (!Number.isFinite(cargo) || cargo < 30 ? 'Insufficient cargo space' : null)
-    const why = blocked || result.why || result.wait || (mule && result.id !== id && 'Unavailable')
+    const why = blocked || row.why || row.wait
     const rank = level(c,id)
     return {id, label, why, blocked, cargo, rank, cap:flightLimit(cargo,rank)}
   })
@@ -88,43 +86,17 @@ export function dispatch(game, engine, systems, id, site, side, good, n) {
   }
   const quote = side === 'buy' ? dest.market.price(good) : null
   const first = air.tasks.length
-  const complete = sent => {
-    if (sent !== 'abstract') return 'Flight could not launch. Try again when ready.'
-    extendLoad(c,air.tasks[first],plane,quote,engine.goods[good].depth)
-    return null
-  }
   const args = {side, good, n, sys:dest.system.id, port:dest.port.kind, craft:id}
-  if (!engine.isMule(id)) {
-    return complete(engine.request(game,'market',dest.site,args))
+  const queued = air.queue.length
+  const sent = engine.request(game,'market',dest.site,args)
+  if (sent !== 'abstract') {
+    // A delayed native request would lose our upgrade and hold checks.
+    // Withdraw only this newly queued market order, before escrow starts.
+    const held = air.queue[queued]
+    if (sent === 'queued' && held?.craft === id && held.kind === 'market' && held.site === site)
+      air.queue.splice(queued,1)
+    return 'Flight could not launch. Try again when ready.'
   }
-
-  // Unsupported build-specific adapter. The stats reader accepts an
-  // airframe {kind, loadout}. The landing check only classifies string
-  // IDs. Supply the real fleet key for lookups and use the actual fit.
-  // This form is strictly synchronous and only for off-screen market runs.
-  const craft = {kind:id, loadout:c.ship.craft.fleet[id].loadout, toString:() => id}
-  // A sling bay compares IDs by identity. Retain its transit discount.
-  const timing = engine.times(c, dest, id)
-  const discount = timing?.sling ? engine.times(c, dest, craft).transit - timing.transit : 0
-  let sent
-  try {
-    sent = engine.request(game, 'market', dest.site, {...args, craft})
-  } finally {
-    // Restore ordinary native flight records before any subsequent tick,
-    // save, co-op sync or recall. A queued Mule would hit the pad check
-    // again, so discard only our own unlaunched request (no escrow yet).
-    for (const task of air.tasks) {
-      if (task.craft !== craft) continue
-      task.craft = id
-      if (discount) {
-        task.t -= discount
-        task.eta0 -= discount
-        task.home -= discount
-      }
-      if (engine.live(c) === id) air.task = task
-    }
-    const index = air.queue.findIndex(task => task.craft === craft)
-    if (index !== -1) air.queue.splice(index, 1)
-  }
-  return complete(sent)
+  extendLoad(c,air.tasks[first],plane,quote,engine.goods[good].depth)
+  return null
 }

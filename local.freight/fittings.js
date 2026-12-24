@@ -1,4 +1,4 @@
-// Build 27560714. Render the game's own stock prop in place. Only the
+// Build 27638004. Render the game's own stock prop in place. Only the
 // add-on GLBs are authored here. No replacement or rebaking of CRAFT.
 const kinds = {dropKestrelHull:'kestrel',dropHeavyLander:'mule'}
 const tag = 'local.freight:fittings'
@@ -37,8 +37,8 @@ export async function fittings(api,T,core,load) {
     if(craft[id]?.prop!==prop)return
     const kind=kinds[prop]
     try {
-      const [kit]=await Promise.all([load(kind),core.k([prop])])
-      const native=()=>core.o(prop,craft[id].bbox)
+      const [kit]=await Promise.all([load(kind),core.preload([prop])])
+      const native=()=>core.prop(prop,craft[id].bbox)
       const trim=fit(T,native(),kit)
       ready.set(prop,{trim,preview(){
         const root=new T.J()
