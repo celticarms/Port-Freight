@@ -1,5 +1,5 @@
 import {canOrder, destination, fleet} from './flights.js'
-import {prices, roomFor, holdLimit} from './capacity.js'
+import {prices, roomFor, holdLimit, colonyLimit} from './capacity.js'
 import {upgrades} from './upgrades.js'
 import {modelCard} from './airframe.js'
 import {albatross,cost,ownsAlbatross} from './charters.js'
@@ -36,16 +36,21 @@ export function openFreight(game, engine, systems, hires, order, upgrade, projec
     const {money,rows} = upgrades(game,engine,systems,hires)
     const {bank,progress,project} = money
     const topic = projects?.[project]?.name || project
+    const colonyCapacity = p => {
+      if(p.id==='hold'||p.id===albatross)return ''
+      const next=p.price?' → '+colonyLimit(p.cargo,p.rank+1):''
+      return note(colonyLimit(p.cargo,p.rank)+next+' per colony run')
+    }
     const item = p => {
       const {id,label,rank,cap,next,why,price,draw} = p
       const title = label+' · '+rank+'/'+prices.length
-      const units = id==='hold' ? ' supply' : ' per run'
+      const units = id==='hold' ? ' supply' : id===albatross?' per run':' per market run'
       const capacity = cap + (price ? ' → '+next : '') + units
       const cost = price ? credits(price.cr)+' + '+rp(price.rp) : ''
       const button = price ? `<button type="button" class="ui-btn ui-btn--sm"
         data-upgrade="${h(id)}" ${why ? 'disabled' : ''}>Review · ${cost}</button>` : ''
       return `<section class="mk-card" data-k="upgrade-${h(id)}" style="padding:10px">
-        <div style="${row}"><div><b>${h(title)}</b>${note(capacity)}</div>${button}</div>
+        <div style="${row}"><div><b>${h(title)}</b>${note(capacity)}${colonyCapacity(p)}</div>${button}</div>
         ${why ? note(why) : draw > 0 ? note('Requires '+rp(draw)+' from active research.') : ''}
       </section>`
     }
@@ -58,6 +63,7 @@ export function openFreight(game, engine, systems, hires, order, upgrade, projec
         `<div class="mk-card" style="display:grid;gap:10px;padding:14px">
           <b>${h(p.label)} · Tier ${p.rank+1}</b>
           ${note(p.cap+' → '+p.next+(p.id==='hold'?' supply in the hold':p.id===albatross?' per market run, delivery or pickup':' units per market run'))}
+          ${colonyCapacity(p)}
           ${note(credits(p.price.cr)+' + '+rp(p.price.rp-p.draw)+' banked')}
           ${p.draw ? '<b>'+h('This also removes '+rp(p.draw)+' from '+topic+'.')+'</b>'+
             note('Research progress after purchase · '+rp(progress-p.draw)) : note('Active research is unaffected.')}

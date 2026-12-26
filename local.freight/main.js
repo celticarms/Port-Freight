@@ -44,7 +44,8 @@ export default async function setup(api) {
     core = {pads:game.Yy, layout:game.Wn, storageCaps:game.TM, economy:game.wM,
       pantry:game.TP, preload:game.o, prop:game.u}
     ops = {capacity:game.TN, deposit:game.md, spot:game.a36?.podSpotOk,
-      over:game.a36?.shipOver, mainPad:game.w_}
+      over:game.a36?.shipOver, mainPad:game.w_,
+      loadUp:game.a34?.loadUp, loadDown:game.a34?.loadDown}
     if (![core.pads,core.layout,core.preload,core.prop,...Object.values(ops)].every(fn=>typeof fn==='function'))
       throw Error('Unsupported dock or surface controls.')
   } catch (err) {

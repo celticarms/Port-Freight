@@ -40,7 +40,14 @@ function target(g,ops,x,z) {
   return {x,z,kind:'ground'}
 }
 
-function traffic(g,x,z) {
+// Market runs never touch a surface pad. Reserve a shared Mule Pad for
+// an inbound or parked Mule even before its second-pad record exists.
+export function muleReserved(c,site){
+  return c.air?.tasks?.some(t=>t.site===site.id && t.kind!=='market' && !t.recalled &&
+    t.phase!=='home' && (t.pad2?.pad==='mule'||/^heavyLander\d*$/.test(t.craft)))
+}
+function traffic(g,x,z,kind) {
+  if(kind==='mule' && muleReserved(g.campaign,g.site))return 'Pad reserved for another flight'
   const ship=g.ship
   const occupied=p=>p && Math.abs(x-p.x)<19 && Math.abs(z-p.z)<18
   if (ship && !['away','return','outbound','wrecked'].includes(ship.state) &&
@@ -52,10 +59,28 @@ function traffic(g,x,z) {
   }
 }
 
+// Match the three strips in the placement outline against the building's
+// rotated footprint. A long wall beside a pad can have a bounding circle
+// that reaches the aircraft even if the entire wall is outside the deck.
+function overlapsBuilding(b,x,z,kind){
+  const [w,d]=b.kind==='lampPost'?[.7,.7]:b.def?.size||[b.w||1,b.d||1]
+  const hw=w/2,hd=d/2,cos=Math.cos(b.yaw||0),sin=Math.sin(b.yaw||0)
+  const C=Math.abs(cos),S=Math.abs(sin)
+  function strip(start,end,half){
+    const mid=world(x,z,kind,(start+end)/2,0)
+    const dx=b.x-mid.x,dz=b.z-mid.z
+    const rx=kind==='main'?half*padScale:(end-start)/2
+    const rz=kind==='main'?(end-start)*padScale/2:half
+    return Math.abs(dx)<rx+C*hw+S*hd && Math.abs(dz)<rz+S*hw+C*hd &&
+      Math.abs(dx*cos-dz*sin)<hw+rx*C+rz*S && Math.abs(dx*sin+dz*cos)<hd+rx*S+rz*C
+  }
+  return strip(-12,9,3)||strip(-9,6,5)||strip(-6,5,9)
+}
+
 // Clearance for the whole aircraft, including the rear pallet track.
 function clearance(g,ops,{x,z,kind}) {
   if (![x,z].every(v=>Number.isFinite(v)&&Math.abs(v)<1e5)) return 'Outside map'
-  const busy=traffic(g,x,z)
+  const busy=traffic(g,x,z,kind)
   if (busy)return busy
   function touches(p,r) {
     if(!p)return false
@@ -74,8 +99,7 @@ function clearance(g,ops,{x,z,kind}) {
   for (const b of g.fob.structures||[]) {
     if (b.removed || b.wrecked) continue
     if (b.x===x && b.z===z && b.built && b.kind===padKinds[kind]) continue
-    const radius=b.kind==='lampPost' ? .35 : Math.hypot(...(b.def?.size||[1,1]))/2
-    if (touches(b,radius)) return 'Building nearby'
+    if (overlapsBuilding(b,x,z,kind)) return 'Building nearby'
   }
   let lo=Infinity,hi=-Infinity
   for (let u=-12;u<=9;u++) for (let v=-width(u);v<=width(u);v++) {
@@ -97,9 +121,9 @@ export function inspect(g,ops,x,z) {
 
 // The shortcut picks a usable pad. An explicit map click always stays
 // where the player aimed it, even when another pad is available.
-export function preferredPad(g,ops) {
+export function preferredPad(g,ops,allowMule=false) {
   const issues=[]
-  for(const [pad,kind] of [[built(g,albatrossPad),'albatross'],[ops.mainPad(g),'main']]){
+  for(const [pad,kind] of [[built(g,albatrossPad),'albatross'],[allowMule&&built(g,'mulePad'),'mule'],[ops.mainPad(g),'main']]){
     if(!pad)continue
     const {x,z}=pad
     const reason=clearance(g,ops,{x,z,kind})
@@ -204,7 +228,7 @@ export function landing(api,engine,hires,model,ops) {
   hires.groundTrip=c=>flight && c.ship===flight.ship ? {
     time:flight.total,home:flight.phase==='departure'?8-(flight.t-flight.start):null
   } : hires.remoteTrip?.(c)
-  function launch(site,n,atX,atZ,mode='deliver',requiredPad=false,service=false){
+  function launch(site,n,atX,atZ,mode='deliver',requiredPad=false,service=false,allowMule=false){
     const g=game
     if (!g?.site || site!==g.site.id || flight || hires.remoteBusy?.() || !canOrder(engine) ||
         (!service&&!available(g))) return 'Landing unavailable.'
@@ -226,13 +250,13 @@ export function landing(api,engine,hires,model,ops) {
     const surface=surfaceHeight(g,dest)
     rig.root.position.set(x,surface+56,z)
     g.scene.add(rig.root)
-    flight={rig,x,y:surface,z,kind,n,mode,good:q.good,pickup:q.pickup,source:q.source,
+    flight={rig,x,y:surface,z,kind,n,mode,allowMule,good:q.good,pickup:q.pickup,source:q.source,
       ship:g.campaign.ship,fee:q.fee,site:g.site,fob:g.fob,t:0,total:0,phase:'approach'}
     alert(g,(q.pickup?'Inbound to collect ':'Inbound with ')+n+' '+q.good+'.')
     return null
   }
   const send=api.registerOrder('land',(site,n,x,z,mode,requiredPad)=>launch(site,n,x,z,mode,requiredPad))
-  hires.surfaceRun=(site,n,mode,pad)=>launch(site,n,pad.x,pad.z,mode,pad.kind,true)
+  hires.surfaceRun=(site,n,mode,pad,allowMule)=>launch(site,n,pad.x,pad.z,mode,pad.kind,true,allowMule)
   hires.surfaceStatus=()=>flight&&{site:flight.site.id,hold:flight.hold?.reason,phase:flight.divert?'diverting':flight.phase}
   function open(g) {
     if (flight||hires.remoteBusy?.()) return alert(g,flight?.hold?'Holding until the pad clears.':'Flight already in progress.')
@@ -255,14 +279,18 @@ export function landing(api,engine,hires,model,ops) {
         if(now.why)return wrap(engine.escape(now.why))
         n=Math.max(1,Math.min(now.max,n))
         const {kind,issues}=preferredPad(g,ops)
+        const mule=built(g,'mulePad')
+        const blocked=mule&&clearance(g,ops,{x:mule.x,z:mule.z,kind:'mule'})
+        if(blocked)issues.push('Mule pad · '+blocked)
         return wrap(`<div>${now.stock} ${now.good} ${up?'on site':'aboard'} · ${Number.isFinite(now.room)?now.room:'Unlimited'} free ${up?'aboard':'on site'}</div>
           ${engine.stepper({k:'delivery',value:n,min:1,max:now.max,step:1,quick:true,label:up?'Amount to collect':'Supply to deliver',width:75})}
           <div>${now.cap} capacity · ${now.owned?'Owned · No charter fee.':'Charter · '+now.fee+' CR per trip.'}
             Stay on site. ${up?'Available cargo transfers on return.':'Supply transfers when unloaded.'}</div>
           ${up&&n===now.stock?`<b style="color:#ffc878">This takes the colony’s last whole unit of ${now.good}.</b>`:''}
           <b>${up?'Pick up':'Deliver'} ${n} ${now.good}</b>
-          <div style="display:flex;gap:6px">
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
             ${kind?`<button class="ui-btn ui-btn--primary" style="flex:1" data-land-pad="${kind}" data-land-${kind}>Land on ${kind==='albatross'?'Albatross':'main'} pad</button>`:''}
+            ${mule?`<button class="ui-btn" data-land-mule ${blocked?'disabled':''}>Land on Mule pad</button>`:''}
             <button class="ui-btn${kind?'':' ui-btn--primary'}" style="flex:1" data-land-aim>Choose landing spot</button>
           </div>${issues.length?'<small>'+engine.escape(issues.join(' · '))+'</small>':''}`)
       },
@@ -279,6 +307,14 @@ export function landing(api,engine,hires,model,ops) {
           if (g.site!==site || !available(g))return
           aim={site,n,mode}
           alert(g,'Click clear ground or a pad. Esc or right-click cancels.')
+        }
+        const mule=body.querySelector('[data-land-mule]')
+        if(mule)mule.onclick=()=>{
+          const pad=built(g,'mulePad')
+          if(g.site!==site||!available(g)||!pad)return refresh()
+          const why=send(site.id,n,pad.x,pad.z,mode,'mule')
+          if(why){alert(g,why);refresh()}
+          else panel.close()
         }
         const direct=body.querySelector('[data-land-pad]')
         if(direct)direct.onclick=()=>{
@@ -345,7 +381,7 @@ export function landing(api,engine,hires,model,ops) {
         rig.root.position.set(x,y+(approachHold?14:0),z)
         rig.pose(f.total*21,groundHold?1:0,groundHold&&!f.pickup?1:0)
         if(approachHold && f.hold.age>=6 && !f.diverted){
-          const next=preferredPad(g,ops)
+          const next=preferredPad(g,ops,f.allowMule)
           if(next.kind && next.kind!==f.kind){
             f.divert={x,y,z,yaw:f.kind==='main'?Math.PI/2:0,scale:f.kind==='main'?padScale:1,
               age:0,duration:Math.max(3,Math.hypot(next.x-x,next.z-z)/18)}

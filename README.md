@@ -6,7 +6,7 @@ Run freight with the Kestrel, Mule and A-06 Albatross. Bring supplies or food up
 
 ## Start flying
 
-1. Download **Port-Freight-0.8.3.zip** from Releases. Extract it into the folder opened by **Mods → Open mods folder**. The manifest should be at `local.freight/mod.json`. Use a single copy if you also subscribe on Steam.
+1. Download **Port-Freight-0.8.4.zip** from Releases. Extract it into the folder opened by **Mods → Open mods folder**. The manifest should be at `local.freight/mod.json`. Use a single copy if you also subscribe on Steam.
 2. Enable **Port Freight**, allow **Run Code** and select **Reload mods**. Check permission again after each update. Keep a separate save.
 3. In orbit at a market port, open **Trade → Freight**. Select a ready aircraft and choose **Max** to see its fitted limit.
 
@@ -26,7 +26,7 @@ Leave a 28 × 24 plot clear. Warehouses stack, store surplus food and replenish 
 
 Open **Trade → Colony runs** on your megaship or **Air support → Colony runs** at a surface colony. Choose an aircraft, cargo direction and quantity. Use **Send now** for a single trip, or select a repeat interval and **Start schedule**. You can assign a different aircraft to each colony.
 
-The Kestrel and Mule use the game's fitted transfer limits on colony runs. The higher limits in the table above apply to the market. The Albatross can collect up to 600 units before upgrades. It can hold or divert on approach and waits for a clear ramp before taking off.
+Each tier adds 25% of fitted cargo on colony runs. At tier two a stock Kestrel carries 135 and a Mule carries 300. Increase **Up to** and update the schedule to use the extra space. The higher limits in the table above apply to the market. The Albatross can collect up to 600 units before upgrades. It can hold or divert on approach and waits for a clear ramp before taking off.
 
 A scheduled assignment replaces that colony's regular pickup timer. **Stop schedule** restores the earlier interval. Stop assignments before removing the mod.
 
@@ -34,11 +34,11 @@ A scheduled assignment replaces that colony's regular pickup timer. **Stop sched
 
 Buy the Albatross for 900 CR and 225 supply or charter it for 25 CR per successful trip. The megaship needs room for the incoming shipment. An 800-unit hold with 200 or fewer supply aboard can take 600 if no other cargo is incoming.
 
-From your surface colony, choose **Air support → Albatross → Cargo Pickup**. Build a dedicated pad under **Core → Other** or choose clear ground. Watch the return from **Vehicle Deck → Albatross → View Albatross**.
+From your surface colony, choose **Air support → Albatross → Cargo Pickup**. Use a dedicated pad, choose **Land on Mule pad**, or select clear ground. For automatic fallback, check **Allow Mule Pad** in **Colony runs**. Watch the return from **Vehicle Deck → Albatross → View Albatross**.
 
 ## For modders
 
-The native market now handles Mule flights. Clear Light is optional and loads first so the Kestrel hull keeps its details. Start with [main.js](local.freight/main.js) and try the Swift charter example in [charters.js](local.freight/charters.js). The registration event adds a market option. The comments explain how to connect an owned aircraft to colony runs, landing and docking.
+The native market now handles Mule flights. Start with [main.js](local.freight/main.js) and try the Swift charter example in [charters.js](local.freight/charters.js). The registration event adds a market option. The comments explain how to connect an owned aircraft to colony runs, landing and docking.
 
 ## Compatibility
 

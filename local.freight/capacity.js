@@ -12,9 +12,10 @@ export function level(c, id) {
 }
 // Market flights use twice the selected aircraft's cargo, plus 25% of
 // that base limit per tier. The Albatross also uses this for colony runs.
-// 300 cargo gives 600, 750, 900 or 1050. Native colony lifts use the
-// fitted aircraft's own cargo in routes.js. Storage can limit either trip.
+// 300 cargo gives 600, 750, 900 or 1050. Native colony flights apply
+// the same percentage to one fitted load, rounded down to whole units.
 export const flightLimit = (cargo, rank) => Math.round(2 * cargo * (1 + rank / 4))
+export const colonyLimit = (cargo, rank) => Math.floor(Math.floor(cargo) * (1 + rank / 4))
 
 export function holdLimit(c) {
   return c.ship.hub?.stats?.cargo ?? c.ship.demand ?? Infinity

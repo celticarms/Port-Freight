@@ -1,10 +1,17 @@
-# Port Freight 0.8.3
+# Port Freight 0.8.4
 
 Fly supplies and food to market, send cargo to a surface base or collect a load from your colony. The A-06 Albatross starts at 600 cargo and has its own aircraft model, ground pad and Vehicle Deck controls.
 
 **Compatibility** — DROPNAUTS Steam build 27638004. This build awaits in-game verification. This mod needs **Run Code** and uses game functions that can change with updates.
 
-## New in 0.8.3
+## New in 0.8.4
+
+- **Allow Mule Pad** lets an Albatross use a free Mule Pad for a single colony run or a schedule. In **Air support → Albatross**, choose **Land on Mule pad** for a direct call.
+- Landing checks use a building’s footprint. A wall beside the landing zone can stay in place when the aircraft and its ramp clear it.
+- Schedules survive a temporary loss of the colony list or a rebuilt pickup timer. The colony selector marks scheduled sites. Recreate any assignment already erased in an earlier version.
+- Purchased cargo tiers now apply to Kestrel and Mule colony runs. The upgrade screen shows colony and market amounts separately.
+
+## Changes in 0.8.3
 
 When Clear Light is enabled, the game now loads it before Port Freight. This gives Clear Light time to detail the Kestrel hull before Freight fits the cargo hardware. Clear Light remains optional. With Airfield Graphics enabled, the order is Clear Light → Port Freight → Airfield Graphics.
 
@@ -34,10 +41,10 @@ For a first 600-supply pickup, make sure the megaship has 600 **free** supply sp
 
 Open **Trade → Colony runs** on the megaship or **Air support → Colony runs** at your colony. Choose the colony, aircraft, direction and amount. Each run carries one resource. Collect food or supply, or send supply down from the ship.
 
-- **Send now** places one order. Kestrels and Mules use the game's own flight orders, require pilots and use fitted transfer capacity. Their market limit is higher. The Mule needs a Mule Pad. Use the separate **Air support → Albatross** control to land on open ground.
+- **Send now** places one order. Kestrels and Mules use the game's own flight orders, require pilots and use fitted cargo plus purchased tiers. Their market limit is higher. The Mule needs a Mule Pad. Use the separate **Air support → Albatross** control to land on open ground.
 - **Start schedule** assigns one repeating order to this colony. The first flight is due after the interval you choose, from one to fifteen minutes in orbit. Different colonies can have different aircraft. Recurring orders require an owned aircraft. If a pilot or aircraft is unavailable the order waits for it. Leave enough stock for the colony.
-- A schedule temporarily replaces the colony's regular pickup timer. **Stop schedule** restores the earlier interval. Enabling regular pickups again also returns control to the game. Stop custom schedules before disabling the mod.
-- If a pad is blocked, **Colony runs** holds the order until there is a compatible landing spot. Cancel a waiting order in the same panel. The Albatross prefers its own pad, then a clear main pad. If traffic blocks the approach, it hovers and can divert after six seconds. When its ramp is down, it waits for a clear exit. A lost or demolished landing zone can still cancel a flight.
+- A schedule temporarily replaces the colony's regular pickup timer. **Stop schedule** restores the earlier interval. Turning regular pickups back on pauses the assignment. Choose **Update schedule** to put Freight back in control. Stop custom schedules before disabling the mod.
+- If a pad is blocked, **Colony runs** holds the order until there is a compatible landing spot. Cancel a waiting order in the same panel. By default the Albatross tries its own pad, then the main pad. Check **Allow Mule Pad** before sending or scheduling to try a free Mule Pad between those two. An incoming or parked Mule has priority. If traffic blocks the approach, it hovers and can divert after six seconds. When its ramp is down, it waits for a clear exit. A lost or demolished landing zone can still cancel a flight.
 - At a colony outside tactical view, an owned Albatross uses a timed transfer to a completed pad. It checks available stock and storage on return. Leaving orbit cancels unsettled transfers. A charter can be dispatched from the active site only.
 
 ## Store an entire harvest
@@ -76,13 +83,15 @@ Assign a pilot and make the aircraft available first. A Mule can fly to a market
 
 Open **Trade → Freight → Cargo upgrades** even when away from a port. Each owned freight aircraft and the megaship supply hold have separate tiers. Choose **Review** to see the benefit and payment before installing. Cancelling is free.
 
-| Tier | Cost for this tier | Freight bonus | Stock Mule | Albatross | Extra hold space |
-| --- | --- | --- | --- | --- | --- |
-| 1 | 250 CR + 25 RP | +25% | 500 | 750 | +200 |
-| 2 | 500 CR + 50 RP | +50% | 600 | 900 | +400 |
-| 3 | 750 CR + 75 RP | +75% | 700 | 1,050 | +600 |
+| Tier | Cost | Bonus | Stock Kestrel colony | Stock Mule colony | Stock Mule market | Albatross | Extra hold space |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 250 CR + 25 RP | +25% | 112 | 250 | 500 | 750 | +200 |
+| 2 | 500 CR + 50 RP | +50% | 135 | 300 | 600 | 900 | +400 |
+| 3 | 750 CR + 75 RP | +75% | 157 | 350 | 700 | 1,050 | +600 |
 
-The bonuses shown are cumulative. Each aircraft keeps its own tier through cabin changes. Aircraft upgrades apply to Freight market runs and to Albatross deliveries and pickups. The hold bonus stacks with cargo rooms and increases supply storage only. You need more than the upgraded 1,000-unit starting hold to carry a full 1,050 supply. Food storage and rented aircraft capacities stay the same.
+The bonuses shown are cumulative. Each aircraft keeps its own tier through cabin changes. Upgrades apply to **Freight** market runs, **Colony runs** and Albatross ground calls. A fleet aircraft carries one fitted load on a colony run, rounded down after the bonus, and twice its fitted cargo before bonuses on a market run. The Albatross has the same limit on both. A saved schedule keeps its requested amount. Raise **Up to** and choose **Update schedule** to carry more.
+
+The hold bonus stacks with cargo rooms and increases supply storage only. You need more than the upgraded 1,000-unit starting hold to carry a full 1,050 supply. Food storage and rented aircraft capacities stay the same.
 
 Payment uses unallocated RP and then the food, supply and credits research reserves. If those fall short, the review shows how much progress the current project would lose. Only the explicit research payment button can spend this progress. Research continues on the same project with its queue and allocations intact.
 
@@ -96,10 +105,10 @@ A charter settles through the game's market when it returns. It reserves no cred
 
 1. In tactical view at a surface base, keep your megaship in orbit above the site. Open **Air support → Albatross**.
 2. Choose **Deliver supply** to send supplies down from the megaship. At your colony, choose **Cargo Pickup → Supply** or **Food** to take cargo back up. Check the direction and available space, then set a quantity.
-3. Use **Land on Albatross pad** for the preferred pad. If it is missing, unfinished, damaged beyond use or blocked, the shortcut offers a clear main pad instead. **Choose landing spot** still lets you pick any clear, level ground or aim at a completed pad. The green outline includes space behind the ramp. Click to confirm. Esc or right-click cancels placement.
+3. Use **Land on Albatross pad** for the preferred pad. If it is missing, unfinished, damaged beyond use or blocked, the shortcut offers a clear main pad instead. Use **Land on Mule pad** to choose a completed, clear Mule Pad directly. **Choose landing spot** still lets you pick any clear, level ground or aim at a completed pad. The green outline includes space behind the ramp. Click to confirm. Esc or right-click cancels placement.
 4. Run the simulation and keep the area clear. The Albatross lands, lowers its ramp, moves the pallet and takes off automatically. Deliveries transfer at unloading. For pickups, stay on site until the aircraft returns to the megaship. Successful rentals cost 25 CR per trip, including partial loads. Owned flights are free.
 
-Build an **Albatross Pad** in **Core → Other** for 160 supply on a clear, flat 32 × 32 m plot. One per site. Its A marking identifies it from the air. The Mule keeps its own Mule Pad for surface calls. The new structure uses the build menu and requires Run Code for Albatross landings. No pad is required for manual Albatross landings.
+Build an **Albatross Pad** in **Core → Other** for 160 supply on a clear, flat 32 × 32 m plot. One per site. Its A marking identifies it from the air. The Mule still requires a Mule Pad for surface calls. An Albatross can share it when you opt in. No pad is required for manual Albatross landings.
 
 Pickup moves one resource per flight. **Max** can empty a colony's stores. Leave enough food for the colonists. The flight can carry up to the aircraft limit, the available colony stock and the remaining space in the ship's hold or pantry. Stocks stay available during flight. If supplies run low or another flight takes up space, only the amount still available and able to fit transfers on return. An empty trip is free.
 
@@ -125,7 +134,7 @@ Use a unique ID, a label of up to 48 characters, positive whole numbers for carg
 
 ## Saves, co-op and removal
 
-- Begin with a separate test campaign. Fleet flights use standard game orders and string aircraft IDs in saves. Charters use `mod:local.freight:charters`. Cancel outstanding charters before disabling mods. An overdue charter is discarded on reload.
+- Begin with a separate test campaign. Fleet flights use standard game orders and string aircraft IDs in saves. Charters use `mod:local.freight:charters`. Schedules use `mod:local.freight:routes`. Upgraded remote pickups carry a temporary `mod:local.freight:lift` marker on their flight until loading. Cancel outstanding charters before disabling mods. An overdue charter is discarded on reload.
 - Older campaigns start at tier zero. Tiers use `mod:local.freight:capacity`. The hold bonus depends on a private hub calculation. Before disabling the mod or script permission, finish flights and reduce supply to the unmodified capacity. The game can discard excess supply when recalculating storage.
 - In co-op only the host can dispatch, cancel or purchase upgrades here. All players need the same mod files, order and script permissions. Two-player behavior remains unverified.
 - The script uses private flight, market and ship panel functions on this build. All fleet flights use their normal string IDs, including Mule market launches. No game files, global pad rules or craft tables are edited. A game update may disable the mod until the bindings are checked again.
