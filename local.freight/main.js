@@ -33,7 +33,7 @@ export default async function setup(api) {
   const loaded = performance.getEntriesByName(url).length ||
     [...document.querySelectorAll('link[rel="modulepreload"],script[src]')].some(el => (el.src || el.href) === url)
   if (!loaded) {
-    api.warn('Port Freight requires Steam build 27744807. Flight controls disabled.')
+    api.warn('Port Freight requires Steam build 27749666. Flight controls disabled.')
     return
   }
   let core,engine,ops,model
@@ -41,11 +41,11 @@ export default async function setup(api) {
     const game = await import(url)
     engine = bindings(game, api.getTable('CRAFT'), api.getTable('MARKET_GOODS'))
     // Group private exports here so each caller uses a descriptive name.
-    core = {pads:game.a13, layout:game.a0n, storageCaps:game.Xt, economy:game.yO,
-      pantry:game.Xw, preload:game.o, prop:game.u}
-    ops = {capacity:game.Xu, deposit:game.nq, spot:game.abv?.podSpotOk,
-      over:game.abv?.shipOver, mainPad:game.z1,
-      loadUp:game.abs?.loadUp, loadDown:game.abs?.loadDown}
+    core = {pads:game.a17, layout:game.a0r, storageCaps:game.Xx, economy:game.yO,
+      pantry:game.XA, preload:game.o, prop:game.u}
+    ops = {capacity:game.Xy, deposit:game.nq, spot:game.abz?.podSpotOk,
+      over:game.abz?.shipOver, mainPad:game.z1,
+      loadUp:game.abw?.loadUp, loadDown:game.abw?.loadDown}
     if (![core.pads,core.layout,core.preload,core.prop,...Object.values(ops)].every(fn=>typeof fn==='function'))
       throw Error('Unsupported dock or surface controls.')
   } catch (err) {
@@ -126,5 +126,5 @@ export function install(api, engine, systems, model, ops,core) {
       return tabs
     }
   })
-  api.log('Port Freight ready · Trade > Freight · 27744807')
+  api.log('Port Freight ready · Trade > Freight · 27749666')
 }

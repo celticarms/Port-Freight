@@ -1,9 +1,9 @@
 {
   "id": "local.freight",
   "name": "Port Freight",
-  "version": "0.8.7",
+  "version": "0.8.8",
   "author": "celticarms",
-  "description": "Build Bulk Warehouses for 3,000 extra supply and 3,000 food each. Assign Kestrels, Mules and Albatrosses to manual or scheduled colony runs. Trade at ports, upgrade cargo and dock aboard the megaship. Requires Run Code. Steam build 27744807.",
+  "description": "Build Bulk Warehouses for 3,000 extra supply and 3,000 food each. Assign Kestrels, Mules and Albatrosses to manual or scheduled colony runs. Trade at ports, upgrade cargo and dock aboard the megaship. Requires Run Code. Steam build 27749666.",
   "api": 2,
   "optionalDeps": ["local.clearlight"],
   "requires": {

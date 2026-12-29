@@ -1,13 +1,13 @@
 import {level, flightLimit, colonyLimit, extendLoad, roomFor} from './capacity.js'
 
-// Private dispatch functions in Steam build 27744807. Read CRAFT and
+// Private dispatch functions in Steam build 27749666. Read CRAFT and
 // MARKET_GOODS through the API. Cross-check both live tables before using
 // any aliases, since another build may reuse them for unrelated functions.
-export const bundle = 'boot-CV1g4MUk.js'
+export const bundle = 'boot-BXxf1g9f.js'
 export function bindings(core, craft, goods) {
-  const {GI: stats, z$: pick, A0: isMule, A2: request, zZ: check,
-    lM: session, vZ: caller, $6: dialog, B$: stepper, BI: bindStepper, fs: escape,
-    aaN:hubStats, t:text} = core
+  const {GM: stats, z$: pick, A0: isMule, A2: request, zZ: check,
+    lM: session, vZ: caller, $a: dialog, B$: stepper, BI: bindStepper, fs: escape,
+    aaR:hubStats, t:text} = core
   const hooks = {stats, pick, isMule, request, check, session, caller, hubStats, text,
     dialog, stepper, bindStepper, escape}
   if (!craft?.heavyLander || core.Bo !== craft || core.xD !== goods || !goods?.supply?.depth || !goods.food?.depth ||

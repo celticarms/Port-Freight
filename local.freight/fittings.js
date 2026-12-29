@@ -1,4 +1,4 @@
-// Build 27744807. Render the game's own stock prop in place. Only the
+// Build 27749666. Render the game's own stock prop in place. Only the
 // add-on GLBs are authored here. No replacement or rebaking of CRAFT.
 const kinds = {dropKestrelHull:'kestrel',dropHeavyLander:'mule'}
 const tag = 'local.freight:fittings'

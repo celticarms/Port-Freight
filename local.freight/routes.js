@@ -84,7 +84,7 @@ function port(g,site,plane,engine,ops,allowMule=false){
   return {pad}
 }
 
-// Steam 27744807 clamps a remote lift twice, at dispatch and at touchdown.
+// Steam 27749666 clamps a remote lift twice, at dispatch and at touchdown.
 // Mark just the accepted task. A live lift already loads its full manifest.
 // The marker survives a save in transit and is consumed before any debit.
 const liftKey='mod:local.freight:lift'

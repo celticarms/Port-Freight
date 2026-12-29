@@ -1,12 +1,12 @@
-# Port Freight 0.8.7
+# Port Freight 0.8.8
 
 Fly supplies and food to market, send cargo to a surface base or collect a load from your colony. The A-06 Albatross starts at 600 cargo and has its own aircraft model, ground pad and Vehicle Deck controls.
 
-**Compatibility** — DROPNAUTS Steam build 27744807. This build awaits in-game verification. This mod needs **Run Code** and uses game functions that can change with updates.
+**Compatibility** — DROPNAUTS Steam build 27749666. This build awaits in-game verification. This mod needs **Run Code** and uses game functions that can change with updates.
 
-## New in 0.8.7
+## New in 0.8.8
 
-Updated aircraft controls and 3D previews for Steam build 27744807. Allow Run Code again after updating.
+Updated aircraft controls and 3D previews for Steam build 27749666. Allow Run Code again after updating.
 
 ## Changes in 0.8.6
 
