@@ -1,4 +1,4 @@
-// Build 27638004. Render the game's own stock prop in place. Only the
+// Build 27744807. Render the game's own stock prop in place. Only the
 // add-on GLBs are authored here. No replacement or rebaking of CRAFT.
 const kinds = {dropKestrelHull:'kestrel',dropHeavyLander:'mule'}
 const tag = 'local.freight:fittings'
@@ -7,7 +7,7 @@ const tag = 'local.freight:fittings'
 // down for roof panels and inward for side lockers and load restraints.
 function fit(T,prop,kit) {
   prop.updateMatrixWorld(true)
-  const ray=new T.a6()
+  const ray=new T.a7()
   const side=/^(Rib|Locker|Cheek)/
   const parts=[...kit.children]
   for (const obj of parts) {
@@ -41,7 +41,7 @@ export async function fittings(api,T,core,load) {
       const native=()=>core.prop(prop,craft[id].bbox)
       const trim=fit(T,native(),kit)
       ready.set(prop,{trim,preview(){
-        const root=new T.J()
+        const root=new T.K()
         root.add(native(),trim.clone(true))
         return root
       }})

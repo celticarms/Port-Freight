@@ -1,4 +1,4 @@
-import {canOrder, destination, fleet} from './flights.js'
+import {canOrder, destination, fleet, availability, aircraftTile} from './flights.js'
 import {prices, roomFor, holdLimit, colonyLimit} from './capacity.js'
 import {upgrades} from './upgrades.js'
 import {modelCard} from './airframe.js'
@@ -118,20 +118,13 @@ export function openFreight(game, engine, systems, hires, order, upgrade, projec
     // Both lists expose an ID, label and trip limit. Combine them only for
     // display. Buying the Albatross moves its button from rentals to owned
     // while main.js still routes the same ID to charters.js.
-    const extra = hires.choices(c)
+    const extra = hires.choices(c).map(p=>p.id===albatross?{...p,colonyCap:p.cap}:p)
     const owned = [...fleet(game, engine, systems, dest),...extra.filter(p=>p.owned)]
     const rental = extra.filter(p=>!p.owned)
     const planes = [...owned, ...rental]
     const plane = planes.find(p => p.id === selected) || owned.find(p => !p.why) || planes[0]
     selected = plane.id
-    const tile = p => {
-      const active = p.id === selected
-      const text = p.label+' · '+p.cap
-      return `<button type="button" class="ui-btn ui-btn--sm${active?' ui-btn--primary':''}"
-        aria-pressed="${active}" data-flight="${h(p.id)}" data-k="pick-${h(p.id)}"
-        style="height:auto;min-height:34px;white-space:normal;flex-wrap:wrap;padding:7px">
-        ${h(text)}${p.why ? '<small>'+h(p.why)+'</small>' : ''}</button>`
-    }
+    const tile = p => aircraftTile(h,p,availability(game,hires,p.id,p),'flight',p.id===selected)
     const goods = ['supply','food'].map(good => {
       const quote = dest.market.price(good)
       const have = Math.floor(c.ship[good] || 0)
@@ -163,7 +156,7 @@ export function openFreight(game, engine, systems, hires, order, upgrade, projec
         <div style="${grid}">${rental.map(tile).join('')}</div>` : ''}
       ${selected===albatross && !plane.owned ? offer() : ''}
       ${viewer ? selected===albatross ? modelCard : model.card(engine.craft[selected]?.prop) : ''}
-      <b>${h(plane.label)} · ${plane.cargo} cargo × 2${plane.rank ? ' × '+(1+plane.rank/4) : ''} = ${plane.cap} units</b>
+      <b>${h(plane.label)} · Market limit · ${plane.cap} units per trip</b>
       ${note(plane.why || terms)}
       <div style="${grid}">${goods}</div>
       ${note('Prices per unit. Available stock, space, demand and credits can reduce the load.')}

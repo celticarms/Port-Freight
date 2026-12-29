@@ -257,7 +257,7 @@ export function landing(api,engine,hires,model,ops) {
   }
   const send=api.registerOrder('land',(site,n,x,z,mode,requiredPad)=>launch(site,n,x,z,mode,requiredPad))
   hires.surfaceRun=(site,n,mode,pad,allowMule)=>launch(site,n,pad.x,pad.z,mode,pad.kind,true,allowMule)
-  hires.surfaceStatus=()=>flight&&{site:flight.site.id,hold:flight.hold?.reason,phase:flight.divert?'diverting':flight.phase}
+  hires.surfaceStatus=()=>flight&&{craft:id,site:flight.site.id,hold:flight.hold?.reason,phase:flight.divert?'diverting':flight.phase}
   function open(g) {
     if (flight||hires.remoteBusy?.()) return alert(g,flight?.hold?'Holding until the pad clears.':'Flight already in progress.')
     if (!available(g)) return alert(g,'Only the host can call a flight.')

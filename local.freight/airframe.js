@@ -1,11 +1,11 @@
-// Steam 27638004. The preview and the tactical aircraft share the same GLB.
+// Steam 27744807. The preview and the tactical aircraft share the same GLB.
 // Clones own only transforms. Never dispose the shared model on departure.
 import {fittings} from './fittings.js'
 
 export async function loadAlbatross(api,core) {
   const base = new URL('./assets/',document.baseURI).href
   const [T,{GLTFLoader}] = await Promise.all([
-    import(base+'three-DNGhLaq4.js'), import(base+'GLTFLoader-Ds4xwL3n.js')
+    import(base+'three-BqrrMk75.js'), import(base+'GLTFLoader-CmijxN9h.js')
   ])
   async function load(kind) {
     const response=await fetch(api.url+'models/'+kind+'.glb')
@@ -36,14 +36,14 @@ export async function loadAlbatross(api,core) {
 // to the ship view, never shared with the tactical or preview materials.
 function orbital(T,plane){
   const {root}=plane
-  const mount=new T.J()
+  const mount=new T.K()
   mount.name='local.freight:berth'
   const cone=new T.d(1,1,16,1,true)
   const jets=[]
   for(const side of [-1,1])for(const inner of [true,false]){
-    const material=new T.w({color:inner?0xddfffc:0x40cee8,
+    const material=new T.x({color:inner?0xddfffc:0x40cee8,
       transparent:true,depthWrite:false,side:2,toneMapped:false})
-    const jet=new T.v(cone,material)
+    const jet=new T.w(cone,material)
     jet.rotation.z=Math.PI/2
     jet.position.set(-8.29,2.44,side*2.52)
     root.add(jet)

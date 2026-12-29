@@ -3,7 +3,7 @@ import {canOrder} from './flights.js'
 
 // Two records have different lifetimes. The campaign's parking field saves
 // a preferred berth ID. LiveBerth reserves that spot while the ship view is
-// active. The 27638004 campaign codec skips class instances and toJSON()
+// active. The 27744807 campaign codec skips class instances and toJSON()
 // omits this record from JSON. Recheck both paths after game updates.
 export class LiveBerth {
   constructor(){

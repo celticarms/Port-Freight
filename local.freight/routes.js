@@ -1,5 +1,5 @@
-import {canOrder} from './flights.js'
-import {roomFor,level,colonyLimit} from './capacity.js'
+import {canOrder,availability,aircraftTile} from './flights.js'
+import {roomFor,level,colonyLimit,flightLimit} from './capacity.js'
 import {albatross,ownsAlbatross} from './charters.js'
 import {albatrossPad,preferredPad,deliveryQuote,muleReserved} from './landing.js'
 import {refrigerated,takeFood,storageLine} from './warehouse.js'
@@ -28,13 +28,14 @@ function aircraft(c,engine,hires){
     const name=engine.isMule(id)?'Mule':kind==='kestrel'?'Kestrel':engine.craft?.[id]?.name||id
     const suffix=id.match(/\d+$/)?.[0]
     const base=Math.floor(fit.cargo)
-    rows.push({id,base,cap:colonyLimit(base,level(c,id)),label:name+(suffix?' '+suffix:'')})
+    const rank=level(c,id)
+    rows.push({id,base,cap:colonyLimit(base,rank),marketCap:flightLimit(fit.cargo,rank),label:name+(suffix?' '+suffix:'')})
   }
   // Only the Albatross has a surface flight implementation among the
   // registered charters. Adding another here also needs pad rules in port()
   // and a launch path in send() that understands its ID.
   const alba=hires.aircraft(c,albatross)
-  if(alba)rows.push({id:albatross,cap:alba.cap,label:'Albatross',fee:alba.fee})
+  if(alba)rows.push({id:albatross,cap:alba.cap,marketCap:alba.cap,label:'Albatross',fee:alba.fee})
   return rows
 }
 const structure=(list,kind)=>list?.find(b=>b.kind===kind&&b.built&&!b.wrecked&&!b.removed)
@@ -83,7 +84,7 @@ function port(g,site,plane,engine,ops,allowMule=false){
   return {pad}
 }
 
-// Steam 27638004 clamps a remote lift twice, at dispatch and at touchdown.
+// Steam 27744807 clamps a remote lift twice, at dispatch and at touchdown.
 // Mark just the accepted task. A live lift already loads its full manifest.
 // The marker survives a save in transit and is consumed before any debit.
 const liftKey='mod:local.freight:lift'
@@ -116,7 +117,7 @@ function finishLift(g,t,engine,ops){
 }
 
 // Colony assignments share the original order, pilot and stock rules.
-export function colonyRuns(api,engine,hires,ops){
+export function colonyRuns(api,engine,hires,ops,systems){
   const field=api.registerCampaignField('routes',()=>({plans:[],pending:[],remote:null}))
   let game,panel,elapsed=0
   const data=()=>game?.campaign?.[field]
@@ -130,6 +131,7 @@ export function colonyRuns(api,engine,hires,ops){
     pickup.why=null
     managed.add(pickup)
   }
+  hires.routeBook=data
   hires.remoteBusy=()=>data()?.remote?'Colony flight':null
   hires.remoteTrip=c=>{
     const j=c[field]?.remote
@@ -307,14 +309,14 @@ export function colonyRuns(api,engine,hires,ops){
     }
   }
   function open(siteId){
-    if(!panel?.open)panel=runDialog(game,engine,hires,submit,field,siteId,ops)
+    if(!panel?.open)panel=runDialog(game,engine,hires,submit,field,siteId,ops,systems)
     return panel
   }
   hires.openRuns=open
   return {init(g){panel?.close();game=g;elapsed=0},tick,open,field}
 }
 
-function runDialog(g,engine,hires,submit,field,siteId,ops){
+function runDialog(g,engine,hires,submit,field,siteId,ops,systems){
   const c=g.campaign,h=engine.escape
   const ship=c.ship,book=c[field]
   let selected,craft,mode,n,every,allowMule,message=''
@@ -354,6 +356,17 @@ function runDialog(g,engine,hires,submit,field,siteId,ops){
       const status=flying?.site===selected?flying.hold?'Holding · '+flying.hold:flying.phase:
         book.remote?.site===selected?book.remote.reason||'In flight':null
       const host=canOrder(engine)
+      const air=systems?.get('airops')
+      const options=air && air.game===g&&!air.disabled?air.pick(mode==='deliver'?'resupply':'lift',selected,g).options:[]
+      const tiles=planes.map(a=>{
+        const native=options.find(o=>o.id===a.id)
+        const plane=a.id===albatross?hires.aircraft(c,a.id):native
+        const hold=port(g,target.site,a.id,engine,ops,a.id===albatross&&allowMule).hold
+        const reason=!overhead?'Waiting for orbit':status?'Colony flight in progress':
+          a.fee&&target.site!==g.site?'Charter at colony':hold
+        const info=availability(g,hires,a.id,plane,reason)
+        return aircraftTile(h,a,info,'run-plane',a.id===craft)
+      }).join('')
       return `<section style="display:grid;gap:11px">
         <label>Colony <select data-run-site style="max-width:100%;padding:6px;background:#142433;color:#fff">
           ${colonies.map(({site,planet})=>`<option value="${h(String(site.id))}" ${selected===site.id?'selected':''}>${h(planet.name+' · '+site.name)}${book.plans.some(p=>p.site===site.id)?' · Scheduled':''}</option>`).join('')}
@@ -365,10 +378,10 @@ function runDialog(g,engine,hires,submit,field,siteId,ops){
           ${button('action','stop','Stop schedule',false,!host)}</div>`:''}
         ${pending?`<div>${h(caption(pending)+' · '+pending.reason)} ${button('action','cancel','Cancel waiting run',false,!host)}</div>`:''}
         ${status?'<b>Albatross · '+h(status)+'</b>':''}
-        <div class="ui-label">Aircraft · colony cargo</div>
-        <div style="${row}">${planes.map(a=>button('plane',a.id,a.label+' · '+a.cap,a.id===craft)).join('')}</div>
+        <div class="ui-label">Aircraft · maximum per trip</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:6px">${tiles}</div>
         <div style="${row}">${Object.entries(modes).map(([key,label])=>button('mode',key,label,key===mode)).join('')}</div>
-        ${engine.stepper({k:'route',value:n,min:1,max:chosen.cap,step:1,quick:true,label:'Up to',width:76})}
+        ${engine.stepper({k:'route',value:n,min:1,max:chosen.cap,step:1,quick:true,label:'Up to (units)',width:76})}
         ${craft===albatross?'<label><input type="checkbox" data-run-mule '+(allowMule?'checked':'')+'> Allow Mule Pad</label>':''}
         <small>${craft===albatross?(allowMule?'Prefers its own pad, then a free Mule pad, then the main pad.':'Prefers its own pad, then the main pad.')+' Use Air support → Albatross for open ground.':
           engine.isMule(craft)?'Requires a ready pilot and a Mule Pad.':'Requires a ready pilot. Uses normal flight and landing rules.'}

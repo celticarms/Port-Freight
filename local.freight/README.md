@@ -1,10 +1,24 @@
-# Port Freight 0.8.4
+# Port Freight 0.8.7
 
 Fly supplies and food to market, send cargo to a surface base or collect a load from your colony. The A-06 Albatross starts at 600 cargo and has its own aircraft model, ground pad and Vehicle Deck controls.
 
-**Compatibility** — DROPNAUTS Steam build 27638004. This build awaits in-game verification. This mod needs **Run Code** and uses game functions that can change with updates.
+**Compatibility** — DROPNAUTS Steam build 27744807. This build awaits in-game verification. This mod needs **Run Code** and uses game functions that can change with updates.
 
-## New in 0.8.4
+## New in 0.8.7
+
+Updated aircraft controls and 3D previews for Steam build 27744807. Allow Run Code again after updating.
+
+## Changes in 0.8.6
+
+Each aircraft shows its maximum units per trip with the current route first. A stock Mule carries 200 units on a colony run and 400 on a market run. A tier 2 Kestrel carries 135 and 270 respectively. A tier 1 Albatross carries 750 on either run. Actual loads still depend on inventory and storage.
+
+## Changes in 0.8.5
+
+**Trade → Freight** and **Colony runs** show aircraft availability beside capacity. Check for **Ready**, the current flight and its estimated return when known, queued orders or a reason the aircraft cannot leave. Both lists refresh while open. You can inspect busy aircraft and still assign a future schedule. The game checks the flight again when it launches.
+
+Vanilla's **Dedicated job** setting filters automatic assignments. Selecting a ship for a Freight run leaves that setting alone.
+
+## Changes in 0.8.4
 
 - **Allow Mule Pad** lets an Albatross use a free Mule Pad for a single colony run or a schedule. In **Air support → Albatross**, choose **Land on Mule pad** for a direct call.
 - Landing checks use a building’s footprint. A wall beside the landing zone can stay in place when the aircraft and its ramp clear it.
