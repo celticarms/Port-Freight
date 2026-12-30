@@ -31,6 +31,7 @@ export default async function setup(api) {
   // a game update, even if the documented mod API version stays the same.
   const url = new URL('./assets/'+bundle, document.baseURI).href
   const loaded = performance.getEntriesByName(url).length ||
+    performance.getEntriesByType?.('resource')?.some(entry => entry.name === url) ||
     [...document.querySelectorAll('link[rel="modulepreload"],script[src]')].some(el => (el.src || el.href) === url)
   if (!loaded) {
     api.warn('Port Freight requires Steam build 27749666. Flight controls disabled.')

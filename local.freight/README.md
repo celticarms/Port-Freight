@@ -1,10 +1,14 @@
-# Port Freight 0.8.8
+# Port Freight 0.8.9
 
 Fly supplies and food to market, send cargo to a surface base or collect a load from your colony. The A-06 Albatross starts at 600 cargo and has its own aircraft model, ground pad and Vehicle Deck controls.
 
 **Compatibility** — DROPNAUTS Steam build 27749666. This build awaits in-game verification. This mod needs **Run Code** and uses game functions that can change with updates.
 
-## New in 0.8.8
+## New in 0.8.9
+
+Changing standard Storehouse capacity no longer prevents Freight from starting. Each completed Bulk Warehouse adds 3,000 supply spaces on top of the existing capacity. With the default 400 base and two basic Storehouses, one Bulk Warehouse gives 4,000 total, two give 7,000 and three give 10,000.
+
+## Changes in 0.8.8
 
 Updated aircraft controls and 3D previews for Steam build 27749666. Allow Run Code again after updating.
 

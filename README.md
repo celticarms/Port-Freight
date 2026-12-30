@@ -4,11 +4,13 @@ Run freight with the Kestrel, Mule and A-06 Albatross. Bring supplies or food up
 
 ![Port Freight and the A-06 Albatross](local.freight/preview.png)
 
+Freight can now start when another mod changes standard Storehouse capacity. Each completed Bulk Warehouse adds 3,000 supply spaces. With two basic Storehouses and three Bulk Warehouses, a standard colony can hold 10,000 supply.
+
 Updated for Steam build 27749666. Freight and Colony runs now show which aircraft are ready, busy or queued. Both pickers show colony and market limits in units per trip, with the current trip first.
 
 ## Start flying
 
-1. Download **Port-Freight-0.8.8.zip** from Releases. Extract it into the folder opened by **Mods → Open mods folder**. The manifest should be at `local.freight/mod.json`. Use a single copy if you also subscribe on Steam.
+1. Download **Port-Freight-0.8.9.zip** from Releases. Extract it into the folder opened by **Mods → Open mods folder**. The manifest should be at `local.freight/mod.json`. Use a single copy if you also subscribe on Steam.
 2. Enable **Port Freight**, allow **Run Code** and select **Reload mods**. Check permission again after each update. Keep a separate save.
 3. In orbit at a market port, open **Trade → Freight**. Select a ready aircraft and choose **Max** to see its fitted limit.
 

@@ -6,7 +6,12 @@ export const capacity=3000
 // BUILDABLES table only registers construction, so extend just our own kind.
 export function registerStorage(api,core){
   const {storageCaps:caps,economy,pantry}=core
-  if(caps?.storehouse?.[0]!==300||economy?.storehouse?.store?.[0]!==300||
+  // A balance mod can change the vanilla values. Validate the table shapes
+  // without requiring a particular price or rewriting another mod's tiers.
+  const valid=n=>Number.isFinite(n)&&n>=0
+  const tiers=list=>Array.isArray(list)&&list.length>0&&list.every(valid)
+  const store=economy?.storehouse?.store
+  if(!tiers(caps?.storehouse)||!(tiers(store)||valid(store))||
       typeof pantry!=='function'||!Object.isExtensible(economy)||!Object.isExtensible(caps))
     throw Error('Unsupported surface storage rules.')
   if(api.registerCampaignField('cold',()=>({}))!==coldKey)throw Error('Unsupported cold storage key.')
